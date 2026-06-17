@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevQuiz — Интерактивная платформа тестирования программистов</title>
+  <meta name="description" content="Умная система проведения IT-тестов с таймером, подробными результатами и встроенной админ-панелью.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Декоративные фоновые элементы -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Шапка сайта -->
+  <header>
+    <div class="logo" id="home-btn">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 18 22 12 16 6"></polyline>
+        <polyline points="8 6 2 12 8 18"></polyline>
+      </svg>
+      <span>DevQuiz</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" id="admin-login-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Панель администратора
+      </button>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main>
+    <div class="glass-container">
+
+      <!-- ================= ЭКРАН 1: ПРИВЕТСТВИЕ / ВЫБОР ТЕМЫ ================= -->
+      <section class="screen-section active" id="welcome-screen">
+        <div class="welcome-layout">
+          <h1 class="welcome-title">Проверь свои <span>навыки разработки</span></h1>
+          <p class="welcome-subtitle">Выбирай тему, отвечай на вопросы с ограничением времени и скачивай подробный отчет о прохождении.</p>
+
+          <!-- Поле ввода имени -->
+          <div class="input-group">
+            <label for="username-input" class="input-label">Ваше имя</label>
+            <input type="text" id="username-input" class="input-control" placeholder="Например, Александр" autocomplete="off" required>
+          </div>
+
+          <!-- Выбор категорий -->
+          <h3 class="category-title">Выберите тему тестирования:</h3>
+          <div class="category-grid">
+            <!-- JavaScript -->
+            <div class="category-card" data-category="javascript">
+              <div class="category-card-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path>
+                  <path d="M6 21a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3v12a3 3 0 0 0 3 3z"></path>
+                </svg>
+              </div>
+              <div class="category-card-name">JavaScript</div>
+              <div class="category-card-desc">Типизация, замыкания, Promises, ES6+</div>
+            </div>
+
+            <!-- Python -->
+            <div class="category-card" data-category="python">
+              <div class="category-card-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+              <div class="category-card-name">Python</div>
+              <div class="category-card-desc">Типы данных, кортежи, ООП, списки</div>
+            </div>
+
+            <!-- HTML & CSS -->
+            <div class="category-card" data-category="html_css">
+              <div class="category-card-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                  <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                  <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+                  <polyline points="2 15.5 12 8.5 22 15.5"></polyline>
+                  <line x1="12" y1="2" x2="12" y2="8.5"></line>
+                </svg>
+              </div>
+              <div class="category-card-name">HTML & CSS</div>
+              <div class="category-card-desc">Селекторы, Flexbox, Grid, семантика</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="start-quiz-btn" style="padding: 1rem 2.5rem; font-size: 1.1rem; border-radius: var(--radius-md);">
+            Начать тестирование
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= ЭКРАН 2: ПРОЦЕСС ТЕСТИРОВАНИЯ (QUIZ) ================= -->
+      <section class="screen-section" id="quiz-screen">
+        <div class="quiz-header">
+          <div class="quiz-info">
+            <span class="quiz-category" id="quiz-category-name">Тема</span>
+            <div class="quiz-progress-text" id="quiz-progress-text">Вопрос 1 из 10</div>
+          </div>
+
+          <!-- Круговой таймер -->
+          <div class="timer-container">
+            <svg class="timer-svg" viewBox="0 0 64 64">
+              <circle class="timer-bg" cx="32" cy="32" r="30"></circle>
+              <!-- 2 * PI * r = 2 * 3.14159 * 30 = 188.4 -->
+              <circle class="timer-bar" id="timer-bar" cx="32" cy="32" r="30"></circle>
+            </svg>
+            <div class="timer-text" id="timer-text">00:00</div>
+          </div>
+        </div>
+
+        <!-- Полоса прогресса -->
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+
+        <!-- Контейнер вопроса -->
+        <div class="question-container">
+          <div class="question-text" id="question-text">Текст вопроса загружается...</div>
+          
+          <!-- Опции -->
+          <div class="options-list" id="options-list">
+            <!-- Сюда вставляются варианты ответов динамически -->
+          </div>
+        </div>
+
+        <!-- Управление процессом -->
+        <div class="quiz-actions">
+          <button class="btn btn-secondary" id="prev-btn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"></path>
+            </svg>
+            Назад
+          </button>
+
+          <button class="btn btn-icon-only quiz-flag-btn" id="flag-btn" title="Пометить вопрос">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+          </button>
+
+          <button class="btn btn-primary" id="next-btn">
+            Далее
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Навигационные точки снизу -->
+        <div class="question-nav-dots" id="nav-dots">
+          <!-- Сюда динамически генерируются точки -->
+        </div>
+      </section>
+
+      <!-- ================= ЭКРАН 3: СТРАНИЦА РЕЗУЛЬТАТОВ ================= -->
+      <section class="screen-section" id="results-screen">
+        <div class="results-layout">
+          <h1 class="results-heading" id="result-title">Отличная работа!</h1>
+          <p class="results-subheading" id="result-subtitle">Поздравляем с прохождением теста. Вот ваши результаты:</p>
+
+          <!-- Круг успешности -->
+          <div class="score-circle-container">
+            <svg class="score-svg" viewBox="0 0 180 180">
+              <circle class="score-bg" cx="90" cy="90" r="80"></circle>
+              <!-- 2 * PI * r = 2 * 3.14159 * 80 = 502.4 -->
+              <circle class="score-bar" id="score-bar" cx="90" cy="90" r="80"></circle>
+              <!-- Градиент для круга результатов -->
+              <defs>
+                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--accent-blue)" />
+                  <stop offset="100%" stop-color="var(--accent-purple)" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="score-content">
+              <div class="score-number" id="score-number">80%</div>
+              <div class="score-total" id="score-total">8 из 10 верных</div>
+            </div>
+          </div>
+
+          <!-- Сетка с деталями -->
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-value success" id="stat-correct">0</div>
+              <div class="stat-label">Правильных</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value error" id="stat-incorrect">0</div>
+              <div class="stat-label">Ошибочных</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value info" id="stat-time">0 сек</div>
+              <div class="stat-label">Времени затрачено</div>
+            </div>
+          </div>
+
+          <!-- Кнопки управления результатами -->
+          <div class="results-actions">
+            <button class="btn btn-secondary" id="restart-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <polyline points="16 3 21 8 16 13"></polyline>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <polyline points="8 21 3 16 8 11"></polyline>
+              </svg>
+              Пройти заново
+            </button>
+
+            <button class="btn btn-primary" id="download-report-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Скачать результаты (TXT)
+            </button>
+          </div>
+
+          <!-- Раздел детального отчета по ответам -->
+          <div class="detailed-report-section">
+            <h2 class="report-title">Разбор вопросов и ответов</h2>
+            <div class="report-list" id="report-list">
+              <!-- Сюда вставляются детальные ответы -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= ЭКРАН 4: ВХОД ДЛЯ АДМИНИСТРАТОРОВ ================= -->
+      <section class="screen-section" id="admin-login-screen">
+        <div class="admin-login-layout">
+          <h1 class="admin-login-title">Вход в панель</h1>
+          <p class="admin-login-subtitle">Доступ только для администраторов ресурса.</p>
+          
+          <div class="admin-login-error" id="admin-login-error">Неверный пароль!</div>
+
+          <div class="input-group">
+            <label for="admin-password-input" class="input-label">Пароль администратора</label>
+            <!-- Для простоты пароль по умолчанию: admin123 -->
+            <input type="password" id="admin-password-input" class="input-control" placeholder="Введите пароль..." autocomplete="off">
+          </div>
+
+          <div class="results-actions" style="margin-bottom: 0;">
+            <button class="btn btn-secondary" id="admin-login-cancel-btn">Отмена</button>
+            <button class="btn btn-primary" id="admin-login-submit-btn">Войти</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ЭКРАН 5: ПАНЕЛЬ УПРАВЛЕНИЯ (ADMIN DASHBOARD) ================= -->
+      <section class="screen-section" id="admin-dashboard">
+        <div class="admin-layout">
+          
+          <div class="admin-header">
+            <div class="admin-title-group">
+              <h2>Панель администратора</h2>
+              <p>Управление вопросами тестов и аналитика результатов.</p>
+            </div>
+            <button class="btn btn-danger btn-sm" id="admin-logout-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              Выход
+            </button>
+          </div>
+
+          <!-- Табы навигации админки -->
+          <div class="admin-tabs">
+            <button class="admin-tab active" id="tab-stats">История попыток</button>
+            <button class="admin-tab" id="tab-questions">Управление вопросами</button>
+          </div>
+
+          <!-- СЕКЦИЯ 1: Таблица статистики попыток -->
+          <div class="admin-content-section active" id="admin-section-stats">
+            <div class="questions-toolbar">
+              <h3 style="font-weight: 700; font-size:1.2rem;">Логи прохождения тестов</h3>
+              <button class="btn btn-danger btn-sm" id="clear-history-btn" style="display: none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Очистить логи
+              </button>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">№</th>
+                    <th>Имя пользователя</th>
+                    <th>Категория</th>
+                    <th>Оценка</th>
+                    <th>Время</th>
+                    <th>Дата прохождения</th>
+                  </tr>
+                </thead>
+                <tbody id="stats-table-body">
+                  <!-- Сюда вставляются строки динамически -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- СЕКЦИЯ 2: Список вопросов и CRUD управление -->
+          <div class="admin-content-section" id="admin-section-questions">
+            <div class="questions-toolbar">
+              <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <span style="font-size: 0.9rem; color: var(--text-muted); font-weight:600;">Категория:</span>
+                <select class="select-control" id="filter-category">
+                  <option value="all">Все вопросы</option>
+                  <option value="javascript">JavaScript</option>
+                  <option value="python">Python</option>
+                  <option value="html_css">HTML & CSS</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary btn-sm" id="add-question-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Добавить вопрос
+              </button>
+            </div>
+
+            <div class="admin-questions-list" id="admin-questions-list">
+              <!-- Сюда рендерятся карточки вопросов -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= МОДАЛЬНОЕ ОКНО СОЗДАНИЯ/РЕДАКТИРОВАНИЯ ВОПРОСА ================= -->
+  <div class="modal-backdrop" id="question-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Добавить вопрос</h3>
+        <button class="modal-close" id="modal-close-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="question-form">
+        <input type="hidden" id="form-question-id">
+
+        <div class="form-row">
+          <!-- Категория -->
+          <div class="form-group">
+            <label for="form-category">Язык / Направление</label>
+            <select class="select-control" id="form-category" style="width: 100%;" required>
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="html_css">HTML & CSS</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Вопрос -->
+        <div class="form-group">
+          <label for="form-question-text">Текст вопроса (поддерживает `code` разметку)</label>
+          <textarea id="form-question-text" class="input-control" rows="3" style="resize: vertical;" placeholder="Например: Каков будет результат выражения: `typeof null`?" required></textarea>
+        </div>
+
+        <!-- Конструктор вариантов ответов -->
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+          <label>Варианты ответов и правильный вариант (отметьте радиокнопкой):</label>
+        </div>
+        <div class="options-builder" id="modal-options-container">
+          <!-- Сюда вставляются 4 поля ввода вариантов динамически -->
+        </div>
+
+        <!-- Объяснение ответа -->
+        <div class="form-group">
+          <label for="form-explanation">Объяснение ответа (показывается после прохождения теста)</label>
+          <textarea id="form-explanation" class="input-control" rows="2" style="resize: vertical;" placeholder="Почему выбранный ответ является правильным..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Подвал сайта -->
+  <footer>
+    <p>&copy; 2026 DevQuiz App. Все права защищены. Разработано с использованием современных технологий.</p>
+  </footer>
+
+  <!-- Скрипты -->
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
